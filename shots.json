@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover&seed=7" },
+  { "name": "2-relic-price.jpg", "query": "?shot=bend&seed=7" },
+  { "name": "3-warden.jpg", "query": "?shot=boss&seed=7" },
+  { "name": "4-zero-light.jpg", "query": "?shot=end&seed=7" }
+]
