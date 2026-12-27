@@ -894,6 +894,27 @@ function applyDarkness(ctx, layout, light) {
   ctx.restore();
 }
 
+/** The lantern's shaft on the floor: the cone that makes the light a body, not a glow. */
+function drawLanternShaft(ctx, layout, t) {
+  const { x, y } = layout.lantern;
+  const breathe = 0.85 + Math.sin(t * 1.3) * 0.1;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createLinearGradient(x, y, x, HEIGHT + 40);
+  g.addColorStop(0, `rgba(255,198,120,${0.2 * breathe})`);
+  g.addColorStop(0.55, `rgba(255,166,80,${0.1 * breathe})`);
+  g.addColorStop(1, 'rgba(255,140,50,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x - 14, y);
+  ctx.lineTo(x + 14, y);
+  ctx.lineTo(x + 230, HEIGHT + 40);
+  ctx.lineTo(x - 230, HEIGHT + 40);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawLanternLight(ctx, layout, t) {
   const { x, y } = layout.lantern;
   const flick = 0.94 + Math.sin(t * 7.3) * 0.03 + Math.sin(t * 3.1) * 0.03;
@@ -1213,6 +1234,7 @@ function drawScene(ctx, state, t) {
     drawDoorLight(ctx, state, layout);
   }
   drawLanternLight(ctx, layout, t);
+  drawLanternShaft(ctx, layout, t);
   if (state.phase === 'boss') {
     // the Warden carries its own fire: it stays visible in the small world your saved light buys
     drawWarden(ctx, state, layout, t);
