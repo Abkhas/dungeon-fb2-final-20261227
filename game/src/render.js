@@ -489,7 +489,7 @@ function drawHero(ctx, layout, state, t) {
   ctx.stroke();
 
   // hood: a pointed cowl, face turned toward the lantern it carries
-  ctx.fillStyle = '#2a1c12';
+  ctx.fillStyle = '#170f08';
   ctx.beginPath();
   ctx.moveTo(hx - 30 * s, hy - 140 * s);
   ctx.quadraticCurveTo(hx - 28 * s, hy - 184 * s, hx + 2 * s, hy - 190 * s);
@@ -498,6 +498,9 @@ function drawHero(ctx, layout, state, t) {
   ctx.lineTo(hx - 26 * s, hy - 124 * s);
   ctx.closePath();
   ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
   ctx.strokeStyle = 'rgba(255,204,138,0.7)';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -811,6 +814,34 @@ function drawFoe(ctx, layout, state, t) {
     ctx.arc(x - h * 0.03, y - h * 0.85, 3.4, 0, Math.PI * 2);
     ctx.arc(x + h * 0.08, y - h * 0.85, 3.4, 0, Math.PI * 2);
     ctx.fill();
+    // a jaw of teeth and the cleaver it drags
+    ctx.fillStyle = '#d8cbb2';
+    for (let i = 0; i < 4; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(x - h * 0.08 + i * h * 0.05, y - h * 0.8);
+      ctx.lineTo(x - h * 0.06 + i * h * 0.05, y - h * 0.75);
+      ctx.lineTo(x - h * 0.1 + i * h * 0.05, y - h * 0.75);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#120d0a';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x + h * 0.26, y - h * 0.52);
+    ctx.lineTo(x + h * 0.56, y - h * 0.12);
+    ctx.stroke();
+    ctx.fillStyle = '#2a2a32';
+    ctx.beginPath();
+    ctx.moveTo(x + h * 0.52, y - h * 0.16);
+    ctx.lineTo(x + h * 0.74, y - h * 0.2);
+    ctx.lineTo(x + h * 0.68, y + h * 0.06);
+    ctx.lineTo(x + h * 0.46, y + h * 0.02);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,176,90,0.85)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
   }
   if (state.anim.foeHit > 0) {
     ctx.fillStyle = `rgba(255,240,210,${state.anim.foeHit})`;
@@ -1205,9 +1236,9 @@ function drawWarden(ctx, state, layout, t) {
   ctx.fillRect(b.x + 24, b.y - 150, 42, 150);
   // robe: heavy, torn at the hem, lit by the brand it carries
   const robe = ctx.createLinearGradient(b.x - 110, 0, b.x + 110, 0);
-  robe.addColorStop(0, '#a0602c');
-  robe.addColorStop(0.4, '#6a3d20');
-  robe.addColorStop(1, '#1c120c');
+  robe.addColorStop(0, '#8a5226');
+  robe.addColorStop(0.42, '#4e2d16');
+  robe.addColorStop(1, '#150c07');
   ctx.fillStyle = robe;
   ctx.beginPath();
   ctx.moveTo(b.x - 74, b.y - 6);
@@ -1247,8 +1278,8 @@ function drawWarden(ctx, state, layout, t) {
   ctx.closePath();
   ctx.fill();
   // neck and horned helm
-  ctx.fillStyle = '#17120f';
-  ctx.fillRect(b.x - 16, b.y - 292 + bob, 32, 26);
+  ctx.fillStyle = '#3a2a1e';
+  ctx.fillRect(b.x - 18, b.y - 296 + bob, 36, 30);
   ctx.beginPath();
   ctx.moveTo(b.x - 34, b.y - 300 + bob);
   ctx.quadraticCurveTo(b.x, b.y - 366 + bob, b.x + 34, b.y - 300 + bob);
@@ -1296,6 +1327,19 @@ function drawWarden(ctx, state, layout, t) {
   ctx.moveTo(b.x + 186, b.y - 226 + bob);
   ctx.lineTo(b.x + 158, b.y - 112 + bob);
   ctx.stroke();
+  // the chain of embers it wears down its front
+  for (let i = 0; i < 5; i += 1) {
+    const ey = b.y - 200 + i * 32 + bob;
+    const flick2 = 0.6 + Math.sin(t * 4 + i) * 0.3;
+    ctx.fillStyle = `rgba(255,140,50,${0.5 + flick2 * 0.4})`;
+    ctx.beginPath();
+    ctx.moveTo(b.x - 10, ey);
+    ctx.lineTo(b.x, ey - 10);
+    ctx.lineTo(b.x + 10, ey);
+    ctx.lineTo(b.x, ey + 10);
+    ctx.closePath();
+    ctx.fill();
+  }
   // rims: warm from its own brand, cold from the dark behind
   ctx.strokeStyle = 'rgba(255,196,130,0.85)';
   ctx.lineWidth = 3;
