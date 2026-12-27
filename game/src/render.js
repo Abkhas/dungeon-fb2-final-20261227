@@ -274,6 +274,10 @@ function drawDoorFrame(ctx, d, door, lit, t) {
   ig.addColorStop(1, door.water ? '#12414c' : '#2c1f16');
   ctx.fillStyle = ig;
   ctx.fill();
+  // the passage behind the door: a smaller arch, so the doorway has thickness
+  archPath(ctx, x, y - 6, w * 0.72, h * 0.78);
+  ctx.fillStyle = '#020304';
+  ctx.fill();
 
   if (door.water) {
     ctx.save();
@@ -298,7 +302,15 @@ function drawDoorFrame(ctx, d, door, lit, t) {
     }
     ctx.fillStyle = 'rgba(12,10,8,0.95)';
     for (const by of [-0.8, -0.52]) ctx.fillRect(x - w / 2, y + h * by, w, 12);
-    // a bar of light escapes along the hinge
+    // the gap under the leaf, and the bar of light that escapes it
+    const gap = y - 26;
+    const gg = ctx.createLinearGradient(0, gap - 18, 0, y);
+    gg.addColorStop(0, 'rgba(2,3,4,0)');
+    gg.addColorStop(1, 'rgba(2,3,4,0.95)');
+    ctx.fillStyle = gg;
+    ctx.fillRect(x - w / 2, gap - 18, w, 18);
+    ctx.fillStyle = 'rgba(255,196,126,0.75)';
+    ctx.fillRect(x - w / 2 + 8, gap + 2, w - 16, 3);
     ctx.fillStyle = 'rgba(255,190,116,0.55)';
     ctx.fillRect(x + w / 2 - 14, y - h, 4, h);
     ctx.fillStyle = 'rgba(255,190,116,0.25)';
@@ -398,25 +410,26 @@ function drawHero(ctx, layout, state, t) {
   const ly = hy - 96 * s;
   contactShadow(ctx, hx, hy, 54 * s, 12 * s, -22 * s);
 
-  // legs and boots
+  // legs mid-stride: the back foot planted, the front foot reaching for the next door
+  const stride = Math.sin(t * 1.7) * 3 * s;
   ctx.fillStyle = '#1e1610';
   ctx.beginPath();
-  ctx.moveTo(hx - 24 * s, hy - 78 * s);
-  ctx.lineTo(hx - 6 * s, hy - 78 * s);
-  ctx.lineTo(hx - 16 * s, hy);
-  ctx.lineTo(hx - 32 * s, hy);
+  ctx.moveTo(hx - 26 * s, hy - 80 * s);
+  ctx.lineTo(hx - 8 * s, hy - 80 * s);
+  ctx.lineTo(hx - 22 * s, hy);
+  ctx.lineTo(hx - 38 * s, hy);
   ctx.closePath();
   ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(hx + 4 * s, hy - 78 * s);
-  ctx.lineTo(hx + 22 * s, hy - 78 * s);
-  ctx.lineTo(hx + 30 * s, hy);
-  ctx.lineTo(hx + 14 * s, hy);
+  ctx.moveTo(hx + 2 * s, hy - 80 * s);
+  ctx.lineTo(hx + 20 * s, hy - 80 * s);
+  ctx.lineTo(hx + 34 * s + stride, hy - 2);
+  ctx.lineTo(hx + 16 * s + stride, hy - 2);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#0e0a07';
-  ctx.fillRect(hx - 36 * s, hy - 10 * s, 24 * s, 10 * s);
-  ctx.fillRect(hx + 10 * s, hy - 10 * s, 24 * s, 10 * s);
+  ctx.fillRect(hx - 42 * s, hy - 11 * s, 26 * s, 11 * s);
+  ctx.fillRect(hx + 14 * s + stride, hy - 13 * s, 26 * s, 13 * s);
 
   // cloak: dark wool, lit only along the lantern side
   const cloak = ctx.createLinearGradient(hx - 56 * s, hy - 150 * s, hx + 56 * s, hy);
@@ -707,6 +720,11 @@ function drawFoe(ctx, layout, state, t) {
     ctx.strokeStyle = outline;
     ctx.lineWidth = 2;
     ctx.stroke();
+    const robeFall = ctx.createLinearGradient(0, y - h * 0.7, 0, y);
+    robeFall.addColorStop(0, 'rgba(0,0,0,0)');
+    robeFall.addColorStop(1, 'rgba(0,0,0,0.5)');
+    ctx.fillStyle = robeFall;
+    ctx.fill();
     ctx.fillStyle = '#04050a';
     ctx.beginPath();
     ctx.ellipse(x, y - h * 0.72, h * 0.15, h * 0.17, 0, 0, Math.PI * 2);
@@ -791,6 +809,12 @@ function drawFoe(ctx, layout, state, t) {
     ctx.strokeStyle = outline;
     ctx.lineWidth = 2;
     ctx.stroke();
+    // a dark fall from chest to hem, so the body is not one flat fill
+    const bodyFall = ctx.createLinearGradient(0, y - h * 0.8, 0, y);
+    bodyFall.addColorStop(0, 'rgba(0,0,0,0)');
+    bodyFall.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = bodyFall;
+    ctx.fill();
     // head
     ctx.beginPath();
     ctx.ellipse(x + h * 0.02, y - h * 0.84, h * 0.16, h * 0.15, 0, 0, Math.PI * 2);
@@ -1236,9 +1260,9 @@ function drawWarden(ctx, state, layout, t) {
   ctx.fillRect(b.x + 24, b.y - 150, 42, 150);
   // robe: heavy, torn at the hem, lit by the brand it carries
   const robe = ctx.createLinearGradient(b.x - 110, 0, b.x + 110, 0);
-  robe.addColorStop(0, '#8a5226');
-  robe.addColorStop(0.42, '#4e2d16');
-  robe.addColorStop(1, '#150c07');
+  robe.addColorStop(0, '#6e4220');
+  robe.addColorStop(0.42, '#3a2211');
+  robe.addColorStop(1, '#120a06');
   ctx.fillStyle = robe;
   ctx.beginPath();
   ctx.moveTo(b.x - 74, b.y - 6);
